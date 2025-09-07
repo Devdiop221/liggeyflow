@@ -1,7 +1,7 @@
 import { createStaticNavigation, StaticParamList } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 import Modal from '../screens/modal';
-import TabNavigator from './tab-navigator';
+import TabNavigator from './TabNavigator';
 
 const Stack = createStackNavigator({
   screens: {
