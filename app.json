@@ -16,7 +16,7 @@
     ],
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.liggeyflow.app",
+      "bundleIdentifier": "com.devdiop.app",
       "buildNumber": "1",
       "infoPlist": {
         "UIBackgroundModes": ["background-processing"],
@@ -41,7 +41,6 @@
       "bundler": "metro"
     },
     "plugins": [
-      "expo-router",
       [
         "expo-notifications",
         {
@@ -57,9 +56,6 @@
       ],
       [
         "@react-native-firebase/auth"
-      ],
-      [
-        "@react-native-firebase/firestore"
       ]
     ],
     "experiments": {

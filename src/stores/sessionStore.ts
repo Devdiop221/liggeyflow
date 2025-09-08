@@ -1,19 +1,8 @@
 import { create } from 'zustand';
 import { subscribeWithSelector } from 'zustand/middleware';
+import { SessionsApi, Session, CreateSessionDto } from '../services/api/sessions';
 
-export interface FocusSession {
-  id: string;
-  userId: string;
-  startTime: Date;
-  endTime?: Date;
-  duration: number; // in seconds
-  actualDuration?: number;
-  type: 'focus' | 'break';
-  completed: boolean;
-  interrupted: boolean;
-  notes?: string;
-  category?: string;
-}
+export interface FocusSession extends Session {}
 
 interface SessionState {
   currentSession: FocusSession | null;
@@ -25,19 +14,21 @@ interface SessionState {
   dailyGoal: number;
   completedToday: number;
   streak: number;
+  isLoading: boolean;
+  error: string | null;
 }
 
 interface SessionActions {
-  startSession: (duration: number, type: 'focus' | 'break', category?: string) => void;
+  startSession: (duration: number, type: 'focus' | 'break', category?: string) => Promise<void>;
   pauseSession: () => void;
   resumeSession: () => void;
-  completeSession: (notes?: string) => void;
-  cancelSession: () => void;
+  completeSession: (notes?: string) => Promise<void>;
+  cancelSession: () => Promise<void>;
   updateTimeRemaining: (time: number) => void;
   loadTodaySessions: () => Promise<void>;
   loadWeekSessions: () => Promise<void>;
   setDailyGoal: (goal: number) => void;
-  addCompletedSession: (session: FocusSession) => void;
+  setError: (error: string | null) => void;
 }
 
 export const useSessionStore = create<SessionState & SessionActions>()(
@@ -52,83 +43,91 @@ export const useSessionStore = create<SessionState & SessionActions>()(
     dailyGoal: 4,
     completedToday: 0,
     streak: 0,
+    isLoading: false,
+    error: null,
 
     // Actions
-    startSession: (duration: number, type: 'focus' | 'break', category?: string) => {
-      const session: FocusSession = {
-        id: `session_${Date.now()}`,
-        userId: '', // Will be set from auth store
-        startTime: new Date(),
-        duration: duration * 60, // Convert minutes to seconds
-        type,
-        completed: false,
-        interrupted: false,
-        category
-      };
+    startSession: async (duration: number, type: 'focus' | 'break', category?: string) => {
+      try {
+        set({ isLoading: true, error: null });
 
-      set({
-        currentSession: session,
-        isRunning: true,
-        isPaused: false,
-        timeRemaining: session.duration
-      });
-    },
-
-    pauseSession: () => set({
-      isRunning: false,
-      isPaused: true
-    }),
-
-    resumeSession: () => set({
-      isRunning: true,
-      isPaused: false
-    }),
-
-    completeSession: (notes?: string) => {
-      const { currentSession, timeRemaining, todaySessions } = get();
-      if (!currentSession) return;
-
-      const completedSession: FocusSession = {
-        ...currentSession,
-        endTime: new Date(),
-        completed: true,
-        actualDuration: currentSession.duration - timeRemaining,
-        notes
-      };
-
-      const newCompletedToday = currentSession.type === 'focus'
-        ? get().completedToday + 1
-        : get().completedToday;
-
-      set({
-        currentSession: null,
-        isRunning: false,
-        isPaused: false,
-        timeRemaining: 0,
-        todaySessions: [...todaySessions, completedSession],
-        completedToday: newCompletedToday
-      });
-
-      // Sync with backend
-      // syncSessionToBackend(completedSession);
-    },
-
-    cancelSession: () => {
-      const { currentSession } = get();
-      if (currentSession) {
-        const cancelledSession: FocusSession = {
-          ...currentSession,
-          endTime: new Date(),
-          completed: false,
-          interrupted: true
+        const sessionData: CreateSessionDto = {
+          type,
+          duration: duration * 60, // Convert to seconds
+          startTime: new Date().toISOString(),
+          category,
         };
 
+        const session = await SessionsApi.createSession(sessionData);
+
         set({
+          currentSession: session,
+          isRunning: true,
+          isPaused: false,
+          timeRemaining: session.duration,
+          isLoading: false,
+        });
+      } catch (error: any) {
+        set({
+          error: error.message,
+          isLoading: false,
+        });
+      }
+    },
+
+    pauseSession: () => set({ isRunning: false, isPaused: true }),
+
+    resumeSession: () => set({ isRunning: true, isPaused: false }),
+
+    completeSession: async (notes?: string) => {
+      const { currentSession } = get();
+      if (!currentSession) return;
+
+      try {
+        set({ isLoading: true });
+
+        const completedSession = await SessionsApi.completeSession(currentSession.id, { notes });
+
+        set(state => ({
           currentSession: null,
           isRunning: false,
           isPaused: false,
           timeRemaining: 0,
-          todaySessions: [...get().todaySessions, cancelledSession]
+          todaySessions: [...state.todaySessions, completedSession],
+          completedToday: completedSession.type === 'focus' && completedSession.completed
+            ? state.completedToday + 1
+            : state.completedToday,
+          isLoading: false,
+        }));
+      } catch (error: any) {
+        set({
+          error: error.message,
+          isLoading: false,
+        });
+      }
+    },
+
+    cancelSession: async () => {
+      const { currentSession } = get();
+      if (!currentSession) return;
+
+      try {
+        set({ isLoading: true });
+
+        const cancelledSession = await SessionsApi.cancelSession(currentSession.id);
+
+        set(state => ({
+          currentSession: null,
+          isRunning: false,
+          isPaused: false,
+          timeRemaining: 0,
+          todaySessions: [...state.todaySessions, cancelledSession],
+          isLoading: false,
+        }));
+      } catch (error: any) {
+        set({
+          error: error.message,
+          isLoading: false,
         });
       }
     },
@@ -137,34 +136,34 @@ export const useSessionStore = create<SessionState & SessionActions>()(
 
     loadTodaySessions: async () => {
       try {
-        // Fetch from Firebase/Backend
-        // const sessions = await SessionService.getTodaySessions();
-        // set({ todaySessions: sessions });
+        set({ isLoading: true, error: null });
+        const sessions = await SessionsApi.getTodaySessions();
 
-        // Calculate completed today
-        const focusSessions = get().todaySessions.filter(s => s.type === 'focus' && s.completed);
-        set({ completedToday: focusSessions.length });
-      } catch (error) {
-        console.error('Error loading today sessions:', error);
+        const focusSessions = sessions.filter(s => s.type === 'focus' && s.completed);
+
+        set({
+          todaySessions: sessions,
+          completedToday: focusSessions.length,
+          isLoading: false,
+        });
+      } catch (error: any) {
+        set({
+          error: error.message,
+          isLoading: false,
+        });
       }
     },
 
     loadWeekSessions: async () => {
       try {
-        // const sessions = await SessionService.getWeekSessions();
-        // set({ weekSessions: sessions });
-      } catch (error) {
-        console.error('Error loading week sessions:', error);
+        const sessions = await SessionsApi.getWeekSessions();
+        set({ weekSessions: sessions });
+      } catch (error: any) {
+        set({ error: error.message });
       }
     },
 
     setDailyGoal: (dailyGoal: number) => set({ dailyGoal }),
-
-    addCompletedSession: (session: FocusSession) => {
-      set(state => ({
-        todaySessions: [...state.todaySessions, session],
-        completedToday: session.type === 'focus' ? state.completedToday + 1 : state.completedToday
-      }));
-    }
+    setError: (error: string | null) => set({ error }),
   }))
 );

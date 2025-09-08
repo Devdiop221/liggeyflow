@@ -15,8 +15,8 @@ import { auth, AuthService } from '../services/firebase';
 import { LoadingScreen } from '../screens/LoadingScreen';
 
 // Modals
-import { SessionSetupModal } from '../screens/modals/SessionSetupModal';
-import { SettingsModal } from '../screens/modals/SettingsModal';
+import { SessionSetupModal } from '~/screens/modals/SessionSetupModal';
+import { SettingsModal } from '~/screens/modals/SettingsModal';
 
 // Types
 import type { RootStackParamList } from './types';
@@ -68,7 +68,8 @@ export function AppNavigator() {
                 presentation: 'modal',
                 headerShown: true,
                 title: 'Nouvelle Session',
-                headerStyle: { backgroundColor: '#f8fafc' }
+                headerStyle: { backgroundColor: '#f8fafc' },
+                animation: 'slide_from_bottom',
               }}
             />
             <Stack.Screen
@@ -78,7 +79,8 @@ export function AppNavigator() {
                 presentation: 'modal',
                 headerShown: true,
                 title: 'Paramètres',
-                headerStyle: { backgroundColor: '#f8fafc' }
+                headerStyle: { backgroundColor: '#f8fafc' },
+                animation: 'slide_from_bottom',
               }}
             />
           </>

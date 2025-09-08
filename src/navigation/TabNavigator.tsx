@@ -6,7 +6,7 @@ import { View, Pressable } from 'react-native';
 import { HomeScreen } from '../screens/tabs/HomeScreen';
 import { FocusScreen } from '../screens/tabs/FocusScreen';
 import { StatsScreen } from '../screens/tabs/StatsScreen';
-import { ProfileScreen } from '../screens/tabs/ProfileScreen';
+import { ProfileScreen } from '../screens/tabs/ProfilScreen';
 
 // Components
 import { Text, Icon } from '../components';
