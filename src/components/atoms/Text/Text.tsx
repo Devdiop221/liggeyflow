@@ -1,11 +1,8 @@
 import React from 'react';
 import { Text as RNText, TextProps as RNTextProps } from 'react-native';
+import type { TextVariant, TextWeight, TextColor } from './Text.types';
 
 const StyledText = (RNText);
-
-type TextVariant = 'h1' | 'h2' | 'h3' | 'h4' | 'body' | 'caption' | 'overline';
-type TextWeight = 'light' | 'regular' | 'medium' | 'semibold' | 'bold' | 'black';
-type TextColor = 'primary' | 'secondary' | 'success' | 'warning' | 'error' | 'muted' | 'white';
 
 interface TextProps extends RNTextProps {
   variant?: TextVariant;
@@ -52,6 +49,11 @@ export function Text({
     error: 'text-error-600',
     muted: 'text-neutral-400',
     white: 'text-white',
+    black: 'text-black',
+    neutral: 'text-neutral-500',
+    dark: 'text-neutral-800',
+    light: 'text-neutral-300',
+    'neutral-400': 'text-neutral-400',
   };
 
   const finalClasses = [

@@ -22,12 +22,12 @@ export default function App() {
       try {
         // Load fonts
         await Font.loadAsync({
-          'Inter-Light': require('./assets/fonts/Inter-Light.ttf'),
-          'Inter-Regular': require('./assets/fonts/Inter-Regular.ttf'),
-          'Inter-Medium': require('./assets/fonts/Inter-Medium.ttf'),
-          'Inter-SemiBold': require('./assets/fonts/Inter-SemiBold.ttf'),
-          'Inter-Bold': require('./assets/fonts/Inter-Bold.ttf'),
-          'Inter-Black': require('./assets/fonts/Inter-Black.ttf'),
+          'Inter-Light': require('./src/assets/fonts/Inter-Light.ttf'),
+          'Inter-Regular': require('./src/assets/fonts/Inter-Regular.ttf'),
+          'Inter-Medium': require('./src/assets/fonts/Inter-Medium.ttf'),
+          'Inter-SemiBold': require('./src/assets/fonts/Inter-SemiBold.ttf'),
+          'Inter-Bold': require('./src/assets/fonts/Inter-Bold.ttf'),
+          'Inter-Black': require('./src/assets/fonts/Inter-Black.ttf'),
         });
 
         // Pre-load other resources here

@@ -9,7 +9,12 @@ export type TextColor =
   | 'warning'
   | 'error'
   | 'muted'
-  | 'white';
+  | 'white'
+  | 'black'
+  | 'neutral'
+  | 'dark'
+  | 'light'
+  | 'neutral-400'
 
 export interface TextProps extends RNTextProps {
   variant?: TextVariant;
