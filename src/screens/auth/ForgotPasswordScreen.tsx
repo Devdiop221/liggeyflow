@@ -1,181 +1,314 @@
 import React, { useState } from 'react';
-import { View, ScrollView, KeyboardAvoidingView, Platform, Alert } from 'react-native';
+import { View, Pressable, SafeAreaView, TextInput, StyleSheet, KeyboardAvoidingView, Platform } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { Text, FormField, Button, Card, Icon } from '~/components';
-import { useAuth } from '~/hooks/useAuth';
-import { validateEmail } from '~/utils/helpers';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Text, Icon } from '../../components';
+import { useAuth } from '../../hooks/useAuth';
 
 const StyledView = (View);
-const StyledScrollView = (ScrollView);
-const StyledKeyboardAvoidingView = (KeyboardAvoidingView);
+const StyledPressable = (Pressable);
+const StyledSafeAreaView = (SafeAreaView);
 
 export function ForgotPasswordScreen() {
   const navigation = useNavigation();
   const { resetPassword, isLoading } = useAuth();
-
   const [email, setEmail] = useState('');
-  const [emailError, setEmailError] = useState('');
   const [isEmailSent, setIsEmailSent] = useState(false);
 
   const handleResetPassword = async () => {
-    if (!email) {
-      setEmailError('L\'email est requis');
-      return;
-    }
-
-    if (!validateEmail(email)) {
-      setEmailError('Email invalide');
-      return;
-    }
-
     try {
       await resetPassword(email);
       setIsEmailSent(true);
-      Alert.alert(
-        'Email envoyé !',
-        'Un lien de réinitialisation a été envoyé à votre adresse email.',
-        [{ text: 'OK' }]
-      );
-    } catch (err: any) {
-      let errorMessage = 'Une erreur est survenue.';
-
-      if (err.message.includes('user-not-found')) {
-        errorMessage = 'Aucun compte trouvé avec cette adresse email.';
-      }
-
-      Alert.alert('Erreur', errorMessage, [{ text: 'OK' }]);
+    } catch (error) {
+      console.error('Reset password error:', error);
     }
-  };
-
-  const handleEmailChange = (text: string) => {
-    setEmail(text);
-    if (emailError) setEmailError('');
   };
 
   if (isEmailSent) {
     return (
-      <StyledView className="flex-1 bg-white">
-        <StyledView className="safe-area-top" />
+      <StyledSafeAreaView style={styles.container}>
+        <StyledView style={styles.content}>
+          {/* Back Button */}
+          <StyledPressable
+            onPress={() => navigation.goBack()}
+            style={styles.backButton}
+          >
+            <Icon name="arrow-left" size="md" color="#ffffff" />
+          </StyledPressable>
 
-        <StyledView className="flex-1 center px-6">
-          <StyledView className="w-20 h-20 bg-success-100 rounded-full center mb-6">
-            <Icon name="check" size="xl" color="#10b981" />
+          {/* Success Content */}
+          <StyledView style={styles.successContent}>
+            <StyledView style={styles.successIcon}>
+              <Icon name="check-circle" size="xl" color="#10b981" />
+            </StyledView>
+
+            <Text style={styles.successTitle}>Check your email</Text>
+
+            <Text style={styles.successDescription}>
+              We've sent a password reset link to{'\n'}
+              <Text style={styles.emailText}>{email}</Text>
+            </Text>
+
+            <StyledPressable
+              onPress={() => navigation.navigate('Login' as never)}
+              style={styles.backToSignInButton}
+            >
+              <LinearGradient
+                colors={['#8b5cf6', '#a855f7']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                style={styles.buttonGradient}
+              >
+                <Text style={styles.buttonText}>Back to Sign In</Text>
+              </LinearGradient>
+            </StyledPressable>
+
+            <StyledPressable
+              onPress={() => setIsEmailSent(false)}
+              style={styles.resendButton}
+            >
+              <Text style={styles.resendText}>Didn't receive the email? Resend</Text>
+            </StyledPressable>
           </StyledView>
-
-          <Text variant="h3" weight="bold" center className="mb-4">
-            Email envoyé !
-          </Text>
-
-          <Text variant="body" color="secondary" center className="mb-8 max-w-sm">
-            Nous avons envoyé un lien de réinitialisation à{' '}
-            <Text variant="body" weight="medium">
-              {email}
-            </Text>
-          </Text>
-
-          <Button
-            variant="primary"
-            size="lg"
-            fullWidth
-            onPress={() => navigation.navigate('Login')}
-            className="mb-4"
-          >
-            Retour à la connexion
-          </Button>
-
-          <Button
-            variant="ghost"
-            size="md"
-            onPress={() => setIsEmailSent(false)}
-          >
-            <Text variant="body" color="secondary">
-              Renvoyer l'email
-            </Text>
-          </Button>
         </StyledView>
-
-        <StyledView className="safe-area-bottom" />
-      </StyledView>
+      </StyledSafeAreaView>
     );
   }
 
   return (
-    <StyledView className="flex-1 bg-white">
-      <StyledView className="safe-area-top" />
-
-      <StyledKeyboardAvoidingView
-        className="flex-1"
+    <StyledSafeAreaView style={styles.container}>
+      <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        style={styles.keyboardView}
       >
-        <StyledScrollView
-          className="flex-1 px-6"
-          showsVerticalScrollIndicator={false}
-        >
-          {/* Header */}
-          <StyledView className="py-8">
-            <Button
-              variant="ghost"
-              size="sm"
-              onPress={() => navigation.goBack()}
-              leftIcon={<Icon name="arrow-left" size="sm" />}
-              className="self-start mb-6"
-            >
-              Retour
-            </Button>
+        <StyledView style={styles.content}>
+          {/* Back Button */}
+          <StyledPressable
+            onPress={() => navigation.goBack()}
+            style={styles.backButton}
+          >
+            <Icon name="arrow-left" size="md" color="#ffffff" />
+          </StyledPressable>
 
-            <Text variant="h2" weight="bold" className="mb-3">
-              Mot de passe oublié ?
+          {/* Main Content */}
+          <StyledView style={styles.mainContent}>
+            <Text style={styles.title}>Forgot Password?</Text>
+
+            <Text style={styles.description}>
+              Enter the email associated with your account and we'll send an email with instructions to reset your password.
             </Text>
-            <Text variant="body" color="secondary">
-              Pas de souci ! Nous allons t'envoyer un lien pour créer un nouveau mot de passe.
-            </Text>
+
+            {/* Email Input */}
+            <StyledView style={styles.inputContainer}>
+              <TextInput
+                style={styles.input}
+                placeholder="Enter your email"
+                placeholderTextColor="rgba(255, 255, 255, 0.5)"
+                value={email}
+                onChangeText={setEmail}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
+              />
+            </StyledView>
+
+            {/* Send Reset Link Button */}
+            <StyledPressable
+              onPress={handleResetPassword}
+              disabled={isLoading || !email}
+              style={[styles.sendButton, (!email || isLoading) && styles.disabledButton]}
+            >
+              <LinearGradient
+                colors={['#8b5cf6', '#a855f7']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                style={styles.buttonGradient}
+              >
+                <Text style={styles.buttonText}>
+                  {isLoading ? 'Sending...' : 'Send Reset Link'}
+                </Text>
+              </LinearGradient>
+            </StyledPressable>
+
+            {/* Back to Sign In Link */}
+            <StyledPressable
+              onPress={() => navigation.navigate('Login' as never)}
+              style={styles.backToSignInLink}
+            >
+              <Text style={styles.backToSignInText}>Back to Sign In</Text>
+            </StyledPressable>
           </StyledView>
 
-          {/* Reset Form */}
-          <Card variant="elevated" className="p-6 mb-6">
-            <FormField
-              label="Email"
-              placeholder="ton@email.com"
-              value={email}
-              onChangeText={handleEmailChange}
-              error={emailError}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              autoCorrect={false}
-              leftIcon={<Icon name="mail" size="sm" color="#6b7280" />}
-            />
-          </Card>
-
-          {/* Reset Button */}
-          <Button
-            variant="primary"
-            size="lg"
-            fullWidth
-            loading={isLoading}
-            onPress={handleResetPassword}
-            className="mb-8"
-          >
-            Envoyer le lien
-          </Button>
-
-          {/* Help Text */}
-          <Card variant="outlined" className="p-4">
-            <StyledView className="flex-row items-start">
-              <StyledView className="w-6 h-6 bg-liggey-100 rounded-full center mr-3 mt-1">
-                <Icon name="check" size="xs" color="#3b82f6" />
+          {/* Help Section */}
+          <StyledView style={styles.helpSection}>
+            <Text style={styles.helpTitle}>Need help?</Text>
+            <StyledView style={styles.helpContent}>
+              <StyledView style={styles.helpIcon}>
+                <Icon name="info" size="md" color="#f59e0b" />
               </StyledView>
-              <StyledView className="flex-1">
-                <Text variant="caption" color="secondary">
-                  Tu recevras un email avec un lien sécurisé pour créer un nouveau mot de passe.
-                  Le lien expire dans 1 heure.
-                </Text>
-              </StyledView>
+              <Text style={styles.helpText}>
+                If you don't receive an email, please check your spam folder or contact our support team.
+              </Text>
             </StyledView>
-          </Card>
-        </StyledScrollView>
-      </StyledKeyboardAvoidingView>
-
-      <StyledView className="safe-area-bottom" />
-    </StyledView>
+          </StyledView>
+        </StyledView>
+      </KeyboardAvoidingView>
+    </StyledSafeAreaView>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#1e1b2e',
+  },
+  keyboardView: {
+    flex: 1,
+  },
+  content: {
+    flex: 1,
+    paddingHorizontal: 32,
+    paddingTop: 20,
+  },
+  backButton: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: 'rgba(139, 92, 246, 0.2)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 40,
+  },
+  mainContent: {
+    flex: 1,
+  },
+  title: {
+    fontFamily: 'Inter-Bold',
+    fontSize: 32,
+    fontWeight: '700',
+    color: '#ffffff',
+    marginBottom: 16,
+  },
+  description: {
+    fontFamily: 'Inter-Regular',
+    fontSize: 16,
+    color: 'rgba(255, 255, 255, 0.7)',
+    lineHeight: 24,
+    marginBottom: 40,
+  },
+  inputContainer: {
+    marginBottom: 32,
+  },
+  input: {
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    borderRadius: 16,
+    paddingHorizontal: 20,
+    paddingVertical: 18,
+    fontSize: 16,
+    color: '#ffffff',
+    fontFamily: 'Inter-Regular',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.2)',
+  },
+  sendButton: {
+    marginBottom: 24,
+  },
+  disabledButton: {
+    opacity: 0.5,
+  },
+  buttonGradient: {
+    borderRadius: 16,
+    paddingVertical: 18,
+    alignItems: 'center',
+  },
+  buttonText: {
+    fontFamily: 'Inter-SemiBold',
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#ffffff',
+  },
+  backToSignInLink: {
+    alignItems: 'center',
+    paddingVertical: 12,
+  },
+  backToSignInText: {
+    fontFamily: 'Inter-Medium',
+    fontSize: 16,
+    fontWeight: '500',
+    color: '#8b5cf6',
+  },
+  helpSection: {
+    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    borderRadius: 16,
+    padding: 20,
+    marginBottom: 40,
+  },
+  helpTitle: {
+    fontFamily: 'Inter-SemiBold',
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#ffffff',
+    marginBottom: 12,
+  },
+  helpContent: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+  },
+  helpIcon: {
+    marginRight: 12,
+    marginTop: 2,
+  },
+  helpText: {
+    fontFamily: 'Inter-Regular',
+    fontSize: 14,
+    color: 'rgba(255, 255, 255, 0.7)',
+    lineHeight: 20,
+    flex: 1,
+  },
+  // Success state styles
+  successContent: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 32,
+  },
+  successIcon: {
+    marginBottom: 32,
+  },
+  successTitle: {
+    fontFamily: 'Inter-Bold',
+    fontSize: 28,
+    fontWeight: '700',
+    color: '#ffffff',
+    marginBottom: 16,
+    textAlign: 'center',
+  },
+  successDescription: {
+    fontFamily: 'Inter-Regular',
+    fontSize: 16,
+    color: 'rgba(255, 255, 255, 0.7)',
+    textAlign: 'center',
+    lineHeight: 24,
+    marginBottom: 40,
+  },
+  emailText: {
+    fontFamily: 'Inter-SemiBold',
+    fontWeight: '600',
+    color: '#8b5cf6',
+  },
+  backToSignInButton: {
+    width: '100%',
+    marginBottom: 16,
+  },
+  resendButton: {
+    paddingVertical: 12,
+  },
+  resendText: {
+    fontFamily: 'Inter-Regular',
+    fontSize: 14,
+    color: 'rgba(255, 255, 255, 0.6)',
+    textAlign: 'center',
+  },
+});
+
+export default ForgotPasswordScreen;

@@ -1,200 +1,316 @@
 import React, { useState } from 'react';
-import { View, ScrollView, Pressable } from 'react-native';
+import { View, Pressable, SafeAreaView, Dimensions, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { Logo, Text, Button, Icon, Card } from '~/components';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Text } from '../../components';
 
 const StyledView = (View);
-const StyledScrollView = (ScrollView);
 const StyledPressable = (Pressable);
+const StyledSafeAreaView = (SafeAreaView);
 
-const onboardingSteps = [
+const { width, height } = Dimensions.get('window');
+
+const onboardingData = [
   {
     id: 1,
-    title: 'Focus Intelligent',
-    description: 'Sessions personnalisées par IA qui s\'adaptent à ton rythme et tes habitudes',
-    icon: '🎯',
-    gradient: 'from-liggey-500 to-liggey-600'
+    title: 'Focus on what matters',
+    subtitle: 'LiggeyFlow helps you concentrate on your tasks and achieve your goals faster.',
+    icon: '🎯'
   },
   {
     id: 2,
-    title: 'Analytics Détaillés',
-    description: 'Insights précis sur ta productivité avec graphiques et tendances',
-    icon: '📊',
-    gradient: 'from-flow-500 to-flow-600'
+    title: 'Track your progress',
+    subtitle: 'Monitor your daily achievements and build lasting habits that stick.',
+    icon: '📊'
   },
   {
     id: 3,
-    title: 'Gamification',
-    description: 'Défis quotidiens, badges et récompenses pour rester motivé',
-    icon: '🏆',
-    gradient: 'from-success-500 to-success-600'
+    title: 'Achieve your goals',
+    subtitle: 'Set meaningful objectives and celebrate every milestone on your journey.',
+    icon: '🏆'
   }
 ];
 
 export function OnboardingScreen() {
   const navigation = useNavigation();
-  const [currentStep, setCurrentStep] = useState(0);
+  const [currentIndex, setCurrentIndex] = useState(0);
 
   const handleNext = () => {
-    if (currentStep < onboardingSteps.length - 1) {
-      setCurrentStep(currentStep + 1);
+    if (currentIndex < onboardingData.length - 1) {
+      setCurrentIndex(currentIndex + 1);
     } else {
-      navigation.navigate('Login');
+      navigation.navigate('Login' as never);
     }
   };
 
   const handleSkip = () => {
-    navigation.navigate('Login');
+    navigation.navigate('Login' as never);
   };
 
-  const handlePrevious = () => {
-    if (currentStep > 0) {
-      setCurrentStep(currentStep - 1);
-    }
-  };
-
-  const currentData = onboardingSteps[currentStep];
+  const currentData = onboardingData[currentIndex];
 
   return (
-    <StyledView className="flex-1 bg-white">
-      <StyledView className="safe-area-top" />
-
-      {/* Header */}
-      <StyledView className="flex-row justify-between items-center px-6 py-4">
-        <Logo size="md" variant="icon" />
-        <StyledPressable onPress={handleSkip}>
-          <Text variant="body" color="secondary" weight="medium">
-            Passer
-          </Text>
-        </StyledPressable>
-      </StyledView>
-
-      <StyledScrollView className="flex-1" showsVerticalScrollIndicator={false}>
-        <StyledView className="px-6 py-8">
-
-          {/* Progress Indicator */}
-          <StyledView className="flex-row space-x-2 center mb-12">
-            {onboardingSteps.map((_, index) => (
-              <StyledView
-                key={index}
-                className={`w-2 h-2 rounded-full ${
-                  index === currentStep ? 'bg-liggey-500' : 'bg-neutral-300'
-                }`}
-              />
-            ))}
-          </StyledView>
-
-          {/* Main Content */}
-          <StyledView className="center mb-12">
-            <StyledView className={`w-32 h-32 rounded-3xl center mb-8 bg-gradient-to-br ${currentData.gradient}`}>
-              <Text variant="h1" className="text-white">
-                {currentData.icon}
-              </Text>
-            </StyledView>
-
-            <Text variant="h2" weight="bold" center className="mb-4">
-              {currentData.title}
-            </Text>
-
-            <Text
-              variant="body"
-              color="secondary"
-              center
-              className="max-w-sm leading-relaxed"
-            >
-              {currentData.description}
-            </Text>
-          </StyledView>
-
-          {/* Features Preview */}
-          <StyledView className="space-y-4 mb-8">
-            {currentStep === 0 && (
-              <Card variant="elevated" className="p-4">
-                <StyledView className="flex-row items-center">
-                  <StyledView className="w-10 h-10 bg-liggey-100 rounded-xl center mr-3">
-                    <Icon name="timer" size="sm" />
-                  </StyledView>
-                  <StyledView className="flex-1">
-                    <Text variant="body" weight="medium">
-                      Sessions adaptatives
-                    </Text>
-                    <Text variant="caption" color="secondary">
-                      25 min → 30 min selon ta performance
-                    </Text>
-                  </StyledView>
-                </StyledView>
-              </Card>
-            )}
-
-            {currentStep === 1 && (
-              <Card variant="elevated" className="p-4">
-                <StyledView className="flex-row items-center justify-between">
-                  <StyledView className="flex-1">
-                    <Text variant="body" weight="medium" className="mb-1">
-                      Temps de focus aujourd'hui
-                    </Text>
-                    <Text variant="h3" weight="bold" color="primary">
-                      2h 45min
-                    </Text>
-                  </StyledView>
-                  <StyledView className="w-16 h-16 bg-success-100 rounded-xl center">
-                    <Text variant="body" color="success">
-                      +15%
-                    </Text>
-                  </StyledView>
-                </StyledView>
-              </Card>
-            )}
-
-            {currentStep === 2 && (
-              <Card variant="elevated" className="p-4">
-                <StyledView className="flex-row items-center justify-between">
-                  <StyledView>
-                    <Text variant="body" weight="medium">
-                      Série actuelle
-                    </Text>
-                    <Text variant="caption" color="secondary">
-                      7 jours consécutifs
-                    </Text>
-                  </StyledView>
-                  <StyledView className="flex-row items-center">
-                    <Text variant="h3" weight="bold" className="mr-2">
-                      🔥 7
-                    </Text>
-                  </StyledView>
-                </StyledView>
-              </Card>
-            )}
-          </StyledView>
-        </StyledView>
-      </StyledScrollView>
-
-      {/* Bottom Navigation */}
-      <StyledView className="px-6 py-6 safe-area-bottom">
-        <StyledView className="flex-row items-center space-x-4">
-          {currentStep > 0 && (
-            <Button
-              variant="ghost"
-              size="lg"
-              onPress={handlePrevious}
-              leftIcon={<Icon name="arrow-left" size="sm" />}
-              className="flex-1"
-            >
-              Précédent
-            </Button>
-          )}
-
-          <Button
-            variant="primary"
-            size="lg"
-            onPress={handleNext}
-            rightIcon={<Icon name="arrow-right" size="sm" />}
-            className="flex-1"
+    <StyledSafeAreaView style={styles.container}>
+      {/* Content */}
+      <StyledView style={styles.content}>
+        {/* Icon Circle */}
+        <StyledView style={styles.iconContainer}>
+          <LinearGradient
+            colors={['#6366f1', '#8b5cf6']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.iconCircle}
           >
-            {currentStep === onboardingSteps.length - 1 ? 'Commencer' : 'Suivant'}
-          </Button>
+            {/* Target Icon */}
+            <StyledView style={styles.targetContainer}>
+              <StyledView style={styles.targetOuter}>
+                <StyledView style={styles.targetMiddle}>
+                  <StyledView style={styles.targetInner}>
+                    <StyledView style={styles.targetCenter} />
+                  </StyledView>
+                </StyledView>
+              </StyledView>
+              {/* Arrow */}
+              <StyledView style={styles.arrow}>
+                <StyledView style={styles.arrowShaft} />
+                <StyledView style={styles.arrowHead} />
+                <StyledView style={styles.arrowTail1} />
+                <StyledView style={styles.arrowTail2} />
+              </StyledView>
+            </StyledView>
+          </LinearGradient>
+        </StyledView>
+
+        {/* Title */}
+        <Text style={styles.title}>
+          {currentData.title}
+        </Text>
+
+        {/* Subtitle */}
+        <Text style={styles.subtitle}>
+          {currentData.subtitle}
+        </Text>
+      </StyledView>
+
+      {/* Pagination Dots */}
+      <StyledView style={styles.pagination}>
+        {onboardingData.map((_, index) => (
+          <StyledView
+            key={index}
+            style={[
+              styles.dot,
+              index === currentIndex ? styles.activeDot : styles.inactiveDot
+            ]}
+          />
+        ))}
+      </StyledView>
+
+      {/* Bottom Actions */}
+      <StyledView style={styles.bottomActions}>
+        <StyledView style={styles.buttonContainer}>
+          <StyledPressable onPress={handleSkip} style={styles.skipButton}>
+            <Text style={styles.skipText}>Skip</Text>
+          </StyledPressable>
+
+          <StyledPressable onPress={handleNext} style={styles.continueButton}>
+            <LinearGradient
+              colors={['#8b5cf6', '#a855f7']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={styles.continueGradient}
+            >
+              <Text style={styles.continueText}>
+                {currentIndex === onboardingData.length - 1 ? 'Get Started' : 'Continue'}
+              </Text>
+            </LinearGradient>
+          </StyledPressable>
         </StyledView>
       </StyledView>
-    </StyledView>
+    </StyledSafeAreaView>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#1e1b2e', // Dark purple background like in the image
+  },
+  content: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 32,
+  },
+  iconContainer: {
+    marginBottom: 60,
+  },
+  iconCircle: {
+    width: 200,
+    height: 200,
+    borderRadius: 100,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  targetContainer: {
+    width: 80,
+    height: 80,
+    justifyContent: 'center',
+    alignItems: 'center',
+    position: 'relative',
+  },
+  targetOuter: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    borderWidth: 3,
+    borderColor: '#ffffff',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  targetMiddle: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    borderWidth: 3,
+    borderColor: '#ffffff',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  targetInner: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 2,
+    borderColor: '#ffffff',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  targetCenter: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#ffffff',
+  },
+  arrow: {
+    position: 'absolute',
+    top: -10,
+    right: -15,
+    width: 30,
+    height: 30,
+  },
+  arrowShaft: {
+    position: 'absolute',
+    top: 12,
+    right: 8,
+    width: 20,
+    height: 2,
+    backgroundColor: '#60a5fa',
+    transform: [{ rotate: '45deg' }],
+  },
+  arrowHead: {
+    position: 'absolute',
+    top: 8,
+    right: 5,
+    width: 0,
+    height: 0,
+    borderLeftWidth: 6,
+    borderRightWidth: 6,
+    borderBottomWidth: 8,
+    borderLeftColor: 'transparent',
+    borderRightColor: 'transparent',
+    borderBottomColor: '#60a5fa',
+    transform: [{ rotate: '45deg' }],
+  },
+  arrowTail1: {
+    position: 'absolute',
+    top: 16,
+    right: 22,
+    width: 6,
+    height: 2,
+    backgroundColor: '#60a5fa',
+    transform: [{ rotate: '20deg' }],
+  },
+  arrowTail2: {
+    position: 'absolute',
+    top: 20,
+    right: 22,
+    width: 6,
+    height: 2,
+    backgroundColor: '#60a5fa',
+    transform: [{ rotate: '-20deg' }],
+  },
+  title: {
+    fontFamily: 'Inter-Bold',
+    fontSize: 32,
+    fontWeight: '700',
+    color: '#ffffff',
+    textAlign: 'center',
+    marginBottom: 16,
+    lineHeight: 40,
+  },
+  subtitle: {
+    fontFamily: 'Inter-Regular',
+    fontSize: 16,
+    fontWeight: '400',
+    color: 'rgba(255, 255, 255, 0.8)',
+    textAlign: 'center',
+    lineHeight: 24,
+    paddingHorizontal: 16,
+  },
+  pagination: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 60,
+  },
+  dot: {
+    height: 8,
+    borderRadius: 4,
+    marginHorizontal: 4,
+  },
+  activeDot: {
+    width: 24,
+    backgroundColor: '#8b5cf6',
+  },
+  inactiveDot: {
+    width: 8,
+    backgroundColor: 'rgba(255, 255, 255, 0.3)',
+  },
+  bottomActions: {
+    paddingHorizontal: 32,
+    paddingBottom: 50,
+  },
+  buttonContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  skipButton: {
+    paddingVertical: 16,
+    paddingHorizontal: 24,
+  },
+  skipText: {
+    fontFamily: 'Inter-Medium',
+    fontSize: 16,
+    fontWeight: '500',
+    color: 'rgba(255, 255, 255, 0.7)',
+  },
+  continueButton: {
+    flex: 1,
+    marginLeft: 32,
+  },
+  continueGradient: {
+    paddingVertical: 18,
+    paddingHorizontal: 32,
+    borderRadius: 25,
+    alignItems: 'center',
+  },
+  continueText: {
+    fontFamily: 'Inter-SemiBold',
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#ffffff',
+  },
+});
+
+export default OnboardingScreen;

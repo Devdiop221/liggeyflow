@@ -1,7 +1,6 @@
 import { useSessionStore } from '~/stores/sessionStore';
 import { useAuthStore } from '~/stores/authStore';
 import { useUserStore } from '~/stores/userStore';
-import { FirestoreService } from '~/services/firebase';
 
 export function useFocusSession() {
   const { user } = useAuthStore();
@@ -35,24 +34,11 @@ export function useFocusSession() {
   };
 
   const completeCurrentSession = async (notes?: string) => {
-    if (currentSession && user) {
-      try {
-        // Update local state
-        completeSession(notes);
-
-        // Sync to Firebase
-        const sessionData = {
-          ...currentSession,
-          userId: user.uid,
-          endTime: new Date(),
-          completed: true,
-          notes
-        };
-
-        await FirestoreService.createSession(sessionData);
-      } catch (error) {
-        console.error('Error saving session:', error);
-      }
+    if (!currentSession) return;
+    try {
+      await completeSession(notes);
+    } catch (error) {
+      console.error('Error completing session:', error);
     }
   };
 

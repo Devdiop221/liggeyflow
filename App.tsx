@@ -8,6 +8,9 @@ import * as Font from 'expo-font';
 // Navigation
 import { AppNavigator } from './src/navigation/AppNavigator';
 
+// Debug (only in development)
+import { AuthDebug } from './src/components/AuthDebug';
+
 // Styles
 import './global.css';
 
@@ -59,6 +62,7 @@ export default function App() {
     <GestureHandlerRootView style={{ flex: 1 }} onLayout={onLayoutRootView}>
       <SafeAreaProvider>
         <AppNavigator />
+        {__DEV__ }
         <StatusBar style="auto" />
       </SafeAreaProvider>
     </GestureHandlerRootView>

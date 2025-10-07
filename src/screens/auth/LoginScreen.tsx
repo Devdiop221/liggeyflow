@@ -1,203 +1,309 @@
 import React, { useState } from 'react';
-import { View, ScrollView, KeyboardAvoidingView, Platform, Alert } from 'react-native';
+import { View, Pressable, SafeAreaView, TextInput, StyleSheet, KeyboardAvoidingView, Platform } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { Logo, Text, FormField, Button, Card, Icon } from '~/components';
-import { useAuth } from '~/hooks/useAuth';
-import { validateEmail } from '~/utils/helpers';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Text, Icon } from '../../components';
+import { useAuth } from '../../hooks/useAuth';
 
 const StyledView = (View);
-const StyledScrollView = (ScrollView);
-const StyledKeyboardAvoidingView = (KeyboardAvoidingView);
+const StyledPressable = (Pressable);
+const StyledSafeAreaView = (SafeAreaView);
 
 export function LoginScreen() {
   const navigation = useNavigation();
-  const { signIn, isLoading, error, clearError } = useAuth();
-
-  const [formData, setFormData] = useState({
-    email: '',
-    password: ''
-  });
-  const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+  const { signIn, isLoading, error } = useAuth();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
 
-  const validateForm = () => {
-    const errors: Record<string, string> = {};
-
-    if (!formData.email) {
-      errors.email = 'L\'email est requis';
-    } else if (!validateEmail(formData.email)) {
-      errors.email = 'Email invalide';
-    }
-
-    if (!formData.password) {
-      errors.password = 'Le mot de passe est requis';
-    }
-
-    setFormErrors(errors);
-    return Object.keys(errors).length === 0;
-  };
-
   const handleLogin = async () => {
-    if (!validateForm()) return;
+    if (!email || !password) {
+      alert('Please enter both email and password');
+      return;
+    }
 
     try {
-      clearError();
-      await signIn(formData.email, formData.password);
-    } catch (err: any) {
-      Alert.alert(
-        'Erreur de connexion',
-        'Email ou mot de passe incorrect. Veuillez réessayer.',
-        [{ text: 'OK' }]
-      );
+      console.log('🔐 Attempting to sign in with:', email);
+      await signIn(email, password);
+      console.log('✅ Sign in successful');
+    } catch (error: any) {
+      console.error('❌ Login error:', error);
+      // Error is already handled by the store and displayed via the error state
     }
   };
 
-  const handleInputChange = (field: string, value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
-    if (formErrors[field]) {
-      setFormErrors(prev => ({ ...prev, [field]: '' }));
-    }
-    if (error) clearError();
+  const handleAppleSignIn = () => {
+    // Implement Apple Sign In
+    console.log('Apple Sign In');
+  };
+
+  const handleGoogleSignIn = () => {
+    // Implement Google Sign In
+    console.log('Google Sign In');
   };
 
   return (
-    <StyledView className="flex-1 bg-white">
-      <StyledView className="safe-area-top" />
-
-      <StyledKeyboardAvoidingView
-        className="flex-1"
+    <StyledSafeAreaView style={styles.container}>
+      <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      >
-        <StyledScrollView
-          className="flex-1 px-6"
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-        >
-          {/* Header */}
-          <StyledView className="center py-8">
-            <Logo size="lg" variant="full" className="mb-6" />
-            <Text variant="h2" weight="bold" center className="mb-3">
-              Bon retour !
-            </Text>
-            <Text variant="body" color="secondary" center>
-              Connecte-toi pour continuer ton parcours productivité
-            </Text>
+        style={styles.keyboardView}>
+        {/* Header */}
+        <StyledView style={styles.header}>
+          <Text style={styles.appName}>LiggeyFlow</Text>
+          <Text style={styles.welcomeText}>Welcome back</Text>
+        </StyledView>
+
+        {/* Form */}
+        <StyledView style={styles.form}>
+          {/* Email Input */}
+          <StyledView style={styles.inputContainer}>
+            <TextInput
+              style={styles.input}
+              placeholder="Email"
+              placeholderTextColor="rgba(255, 255, 255, 0.5)"
+              value={email}
+              onChangeText={setEmail}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              autoCorrect={false}
+            />
           </StyledView>
 
-          {/* Login Form */}
-          <Card variant="elevated" className="p-6 mb-6">
-            <StyledView className="space-y-4">
-              <FormField
-                label="Email"
-                placeholder="ton@email.com"
-                value={formData.email}
-                onChangeText={(text) => handleInputChange('email', text)}
-                error={formErrors.email}
-                keyboardType="email-address"
-                autoCapitalize="none"
-                autoCorrect={false}
-                leftIcon={<Icon name="mail" size="sm" color="#6b7280" />}
+          {/* Password Input */}
+          <StyledView style={styles.inputContainer}>
+            <TextInput
+              style={[styles.input, styles.passwordInput]}
+              placeholder="Password"
+              placeholderTextColor="rgba(255, 255, 255, 0.5)"
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry={!showPassword}
+              autoCapitalize="none"
+            />
+            <StyledPressable
+              onPress={() => setShowPassword(!showPassword)}
+              style={styles.eyeButton}>
+              <Icon
+                name={showPassword ? 'eye-off' : 'eye'}
+                size="md"
+                color="rgba(255, 255, 255, 0.6)"
               />
+            </StyledPressable>
+          </StyledView>
 
-              <FormField
-                label="Mot de passe"
-                placeholder="••••••••"
-                value={formData.password}
-                onChangeText={(text) => handleInputChange('password', text)}
-                error={formErrors.password}
-                secureTextEntry={!showPassword}
-                leftIcon={<Icon name="lock" size="sm" color="#6b7280" />}
-                rightIcon={
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onPress={() => setShowPassword(!showPassword)}
-                  >
-                    <Icon
-                      name={showPassword ? 'eye-off' : 'eye'}
-                      size="sm"
-                      color="#6b7280"
-                    />
-                  </Button>
-                }
-              />
+          {/* Forgot Password */}
+          <StyledPressable
+            onPress={() => navigation.navigate('ForgotPassword' as never)}
+            style={styles.forgotPassword}>
+            <Text style={styles.forgotPasswordText}>Forgot Password?</Text>
+          </StyledPressable>
 
-              <Button
-                variant="ghost"
-                size="sm"
-                onPress={() => navigation.navigate('ForgotPassword')}
-                className="self-end"
-              >
-                <Text variant="caption" color="secondary">
-                  Mot de passe oublié ?
-                </Text>
-              </Button>
+          {/* Error Message */}
+          {error && (
+            <StyledView style={styles.errorContainer}>
+              <Text style={styles.errorText}>{error}</Text>
             </StyledView>
-          </Card>
+          )}
 
-          {/* Login Button */}
-          <Button
-            variant="primary"
-            size="lg"
-            fullWidth
-            loading={isLoading}
-            onPress={handleLogin}
-            className="mb-6"
-          >
-            Se connecter
-          </Button>
-
-          {/* Sign Up Link */}
-          <StyledView className="center">
-            <Text variant="body" color="secondary" className="mb-2">
-              Pas encore de compte ?
-            </Text>
-            <Button
-              variant="ghost"
-              size="md"
-              onPress={() => navigation.navigate('Register')}
-            >
-              <Text variant="body" color="primary" weight="medium">
-                Créer un compte
-              </Text>
-            </Button>
-          </StyledView>
+          {/* Sign In Button */}
+          <StyledPressable onPress={handleLogin} disabled={isLoading} style={styles.signInButton}>
+            <LinearGradient
+              colors={['#8b5cf6', '#a855f7']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={styles.signInGradient}>
+              <Text style={styles.signInText}>{isLoading ? 'Signing In...' : 'Sign In'}</Text>
+            </LinearGradient>
+          </StyledPressable>
 
           {/* Divider */}
-          <StyledView className="flex-row items-center my-8">
-            <StyledView className="flex-1 h-px bg-neutral-200" />
-            <Text variant="caption" color="secondary" className="mx-4">
-              ou
-            </Text>
-            <StyledView className="flex-1 h-px bg-neutral-200" />
+          <StyledView style={styles.dividerContainer}>
+            <Text style={styles.dividerText}>Or sign in with</Text>
           </StyledView>
 
-          {/* Demo Account */}
-          <Card variant="outlined" className="p-4 mb-8">
-            <StyledView className="center">
-              <Text variant="caption" color="secondary" center className="mb-3">
-                Découvrir avec un compte de démonstration
-              </Text>
-              <Button
-                variant="outline"
-                size="md"
-                onPress={() => {
-                  setFormData({
-                    email: 'demo@liggeyflow.com',
-                    password: 'demo123'
-                  });
-                }}
-              >
-                <Text variant="caption" color="primary">
-                  Utiliser le compte démo
-                </Text>
-              </Button>
-            </StyledView>
-          </Card>
-        </StyledScrollView>
-      </StyledKeyboardAvoidingView>
+          {/* Social Login Buttons */}
+          <StyledView style={styles.socialButtons}>
+            {/* Apple Button */}
+            <StyledPressable onPress={handleAppleSignIn} style={styles.socialButton}>
+              <StyledView style={styles.socialButtonContent}>
+                <Text style={styles.appleIcon}>🍎</Text>
+                <Text style={styles.socialButtonText}>Apple</Text>
+              </StyledView>
+            </StyledPressable>
 
-      <StyledView className="safe-area-bottom" />
-    </StyledView>
+            {/* Google Button */}
+            <StyledPressable onPress={handleGoogleSignIn} style={styles.socialButton}>
+              <StyledView style={styles.socialButtonContent}>
+                <Text style={styles.googleIcon}>🔍</Text>
+                <Text style={styles.socialButtonText}>Google</Text>
+              </StyledView>
+            </StyledPressable>
+          </StyledView>
+        </StyledView>
+
+        {/* Bottom Sign Up Link */}
+        <StyledView style={styles.bottomContainer}>
+          <Text style={styles.bottomText}>
+            Don't have an account?{' '}
+              <Text
+                onPress={() => navigation.navigate('Register' as never)}
+                style={styles.signUpLink}>
+                Sign Up
+              </Text>
+          </Text>
+        </StyledView>
+      </KeyboardAvoidingView>
+    </StyledSafeAreaView>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#1e1b2e', // Same dark background as onboarding
+  },
+  keyboardView: {
+    flex: 1,
+    paddingHorizontal: 32,
+  },
+  header: {
+    alignItems: 'center',
+    marginTop: 80,
+    marginBottom: 60,
+  },
+  appName: {
+    fontFamily: 'Inter-Bold',
+    fontSize: 32,
+    fontWeight: '700',
+    color: '#ffffff',
+    marginBottom: 16,
+  },
+  welcomeText: {
+    fontFamily: 'Inter-Medium',
+    fontSize: 24,
+    fontWeight: '500',
+    color: 'rgba(255, 255, 255, 0.8)',
+  },
+  form: {
+    flex: 1,
+  },
+  inputContainer: {
+    marginBottom: 20,
+    position: 'relative',
+  },
+  input: {
+    backgroundColor: 'rgba(139, 92, 246, 0.2)', // Purple with opacity
+    borderRadius: 16,
+    paddingHorizontal: 20,
+    paddingVertical: 18,
+    fontSize: 16,
+    color: '#ffffff',
+    fontFamily: 'Inter-Regular',
+    borderWidth: 1,
+    borderColor: 'rgba(139, 92, 246, 0.3)',
+  },
+  passwordInput: {
+    paddingRight: 60, // Space for eye icon
+  },
+  eyeButton: {
+    position: 'absolute',
+    right: 20,
+    top: 18,
+    padding: 4,
+  },
+  forgotPassword: {
+    alignSelf: 'flex-end',
+    marginBottom: 10,
+  },
+  forgotPasswordText: {
+    fontFamily: 'Inter-Medium',
+    fontSize: 14,
+    fontWeight: '500',
+    color: '#8b5cf6',
+  },
+  errorContainer: {
+    backgroundColor: 'rgba(239, 68, 68, 0.1)',
+    borderRadius: 12,
+    padding: 12,
+    marginBottom: 20,
+    borderWidth: 1,
+    borderColor: 'rgba(239, 68, 68, 0.3)',
+  },
+  errorText: {
+    fontFamily: 'Inter-Regular',
+    fontSize: 14,
+    color: '#ef4444',
+    textAlign: 'center',
+  },
+  signInButton: {
+    marginBottom: 32,
+  },
+  signInGradient: {
+    borderRadius: 16,
+    paddingVertical: 18,
+    alignItems: 'center',
+  },
+  signInText: {
+    fontFamily: 'Inter-SemiBold',
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#ffffff',
+  },
+  dividerContainer: {
+    alignItems: 'center',
+    marginBottom: 24,
+  },
+  dividerText: {
+    fontFamily: 'Inter-Regular',
+    fontSize: 14,
+    color: 'rgba(255, 255, 255, 0.6)',
+  },
+  socialButtons: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: 16,
+  },
+  socialButton: {
+    flex: 1,
+    backgroundColor: 'rgba(139, 92, 246, 0.15)',
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(139, 92, 246, 0.3)',
+  },
+  socialButtonContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 16,
+  },
+  socialButtonText: {
+    fontFamily: 'Inter-Medium',
+    fontSize: 16,
+    fontWeight: '500',
+    color: '#ffffff',
+    marginLeft: 8,
+  },
+  appleIcon: {
+    fontSize: 20,
+  },
+  googleIcon: {
+    fontSize: 18,
+  },
+  bottomContainer: {
+    alignItems: 'center',
+    marginBottom: 30,
+  },
+  bottomText: {
+    fontFamily: 'Inter-Regular',
+    fontSize: 14,
+    color: 'rgba(255, 255, 255, 0.6)',
+  },
+  signUpLink: {
+    fontFamily: 'Inter-SemiBold',
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#8b5cf6',
+  },
+});
+
+export default LoginScreen;

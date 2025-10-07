@@ -1,14 +1,15 @@
 import React, { useEffect } from 'react';
-import { View, ScrollView, RefreshControl } from 'react-native';
+import { View, ScrollView, RefreshControl, Pressable, SafeAreaView, Image } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { Text, Button, Card, SessionCard, Icon } from '~/components';
-import { useAuth } from '~/hooks/useAuth';
-import { useFocusSession } from '~/hooks/useFocusSession';
-import { useTimer } from '~/hooks/useTimer';
-import { getMotivationalMessage } from '~/utils/helpers';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Text, Icon } from '../../components';
+import { useAuth } from '../../hooks/useAuth';
+import { useFocusSession } from '../../hooks/useFocusSession';
 
 const StyledView = (View);
 const StyledScrollView = (ScrollView);
+const StyledPressable = (Pressable);
+const StyledSafeAreaView = (SafeAreaView);
 
 export function HomeScreen() {
   const navigation = useNavigation();
@@ -19,220 +20,333 @@ export function HomeScreen() {
     remainingSessions,
     isGoalReached,
     todaySessions,
-    loadUserSessions
+    loadUserSessions,
   } = useFocusSession();
-  const { currentSession, isRunning, formattedTime, progress } = useTimer();
 
   const [refreshing, setRefreshing] = React.useState(false);
 
   useEffect(() => {
     loadUserSessions();
-  }, []);
+  }, [loadUserSessions]);
 
   const onRefresh = React.useCallback(async () => {
     setRefreshing(true);
-    await loadUserSessions();
-    setRefreshing(false);
-  }, []);
+    try {
+      await loadUserSessions();
+    } finally {
+      setRefreshing(false);
+    }
+  }, [loadUserSessions]);
 
-  const motivationalMessage = getMotivationalMessage(completedToday, dailyGoal);
+  // Mock data for tasks
+  const todayTasks = [
+    {
+      id: 1,
+      time: '10:00 - 11:00 AM',
+      title: 'Project Proposal Review',
+      description: 'Review and provide feedback.',
+      avatar: '👤',
+      type: 'active'
+    },
+    {
+      id: 2,
+      time: '11:00 AM - 12:00 PM',
+      title: 'Team Meeting',
+      description: 'Discuss project progress.',
+      avatars: ['👤', '👥'],
+      type: 'active'
+    },
+    {
+      id: 3,
+      time: '12:00 PM - 1:00 PM',
+      title: 'Lunch Break',
+      description: 'Recharge for the afternoon.',
+      type: 'break'
+    }
+  ];
 
-  const handleStartFocus = () => {
-    navigation.navigate('SessionSetup', { type: 'focus' });
-  };
-
-  const handleGoToFocus = () => {
-    navigation.navigate('Focus');
-  };
-
-  return (
-    <StyledView className="flex-1 bg-neutral-50">
-      <StyledView className="safe-area-top" />
-
-      <StyledScrollView
-        className="flex-1"
-        showsVerticalScrollIndicator={false}
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-        }
+  const StatCard = ({
+    title,
+    value,
+    subtitle,
+    colors
+  }: {
+    title: string;
+    value: string | number;
+    subtitle?: string;
+    colors: string[];
+  }) => (
+    <StyledView style={{ flex: 1, marginRight: 12 }}>
+      <LinearGradient
+        colors={colors as [string, string, ...string[]]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={{
+          borderRadius: 16,
+          padding: 20,
+          minHeight: 100,
+        }}
       >
-        {/* Header */}
-        <StyledView className="px-6 py-6">
-          <Text variant="body" color="secondary">
-            Bonjour,
+        <Text style={{
+          fontFamily: 'Inter-Regular',
+          fontSize: 14,
+          color: 'rgba(255, 255, 255, 0.8)',
+          marginBottom: 8,
+        }}>
+          {title}
+        </Text>
+        <Text style={{
+          fontFamily: 'Inter-Bold',
+          fontSize: 32,
+          fontWeight: '700',
+          color: '#ffffff',
+          marginBottom: 4,
+        }}>
+          {value}
+        </Text>
+        {subtitle && (
+          <Text style={{
+            fontFamily: 'Inter-Regular',
+            fontSize: 12,
+            color: 'rgba(255, 255, 255, 0.7)',
+          }}>
+            {subtitle}
           </Text>
-          <Text variant="h2" weight="bold" className="mb-2">
-            {displayName} 👋
-          </Text>
-          <Text variant="body" color="secondary">
-            {motivationalMessage}
-          </Text>
-        </StyledView>
-
-        {/* Current Session */}
-        {currentSession && (
-          <StyledView className="px-6 mb-6">
-            <Card variant="elevated" className="p-6">
-              <StyledView className="center">
-                <StyledView className="flex-row items-center mb-4">
-                  <StyledView className={`w-3 h-3 rounded-full mr-2 ${
-                    isRunning ? 'bg-success-500' : 'bg-warning-500'
-                  }`} />
-                  <Text variant="caption" color="secondary" weight="medium">
-                    {currentSession.type === 'focus' ? 'Session Focus' : 'Pause'} en cours
-                  </Text>
-                </StyledView>
-
-                <Text variant="h1" weight="bold" className="mb-2">
-                  {formattedTime}
-                </Text>
-
-                <StyledView className="w-full bg-neutral-200 rounded-full h-2 mb-4">
-                  <StyledView
-                    className="bg-liggey-500 rounded-full h-2"
-                    style={{ width: `${progress}%` }}
-                  />
-                </StyledView>
-
-                <Button
-                  variant="primary"
-                  size="md"
-                  onPress={handleGoToFocus}
-                >
-                  Voir la session
-                </Button>
-              </StyledView>
-            </Card>
-          </StyledView>
         )}
-
-        {/* Daily Progress */}
-        <StyledView className="px-6 mb-6">
-          <Text variant="h4" weight="bold" className="mb-4">
-            Objectif du jour
-          </Text>
-
-          <Card variant="elevated" className="p-6">
-            <StyledView className="flex-row items-center justify-between mb-4">
-              <StyledView>
-                <Text variant="h3" weight="bold">
-                  {completedToday}/{dailyGoal}
-                </Text>
-                <Text variant="caption" color="secondary">
-                  sessions complétées
-                </Text>
-              </StyledView>
-
-              <StyledView className="w-16 h-16 center">
-                {isGoalReached ? (
-                  <Text variant="h2">🏆</Text>
-                ) : (
-                  <StyledView className="w-12 h-12 bg-liggey-100 rounded-full center">
-                    <Text variant="h4" color="primary" weight="bold">
-                      {remainingSessions}
-                    </Text>
-                  </StyledView>
-                )}
-              </StyledView>
-            </StyledView>
-
-            <StyledView className="w-full bg-neutral-200 rounded-full h-3 mb-4">
-              <StyledView
-                className="bg-gradient-to-r from-liggey-500 to-flow-500 rounded-full h-3"
-                style={{ width: `${Math.min((completedToday / dailyGoal) * 100, 100)}%` }}
-              />
-            </StyledView>
-
-            {!isGoalReached && (
-              <Text variant="caption" color="secondary" center>
-                Plus que {remainingSessions} session{remainingSessions > 1 ? 's' : ''} pour atteindre ton objectif !
-              </Text>
-            )}
-          </Card>
-        </StyledView>
-
-        {/* Quick Actions */}
-        {!currentSession && (
-          <StyledView className="px-6 mb-6">
-            <Text variant="h4" weight="bold" className="mb-4">
-              Actions rapides
-            </Text>
-
-            <StyledView className="flex-row space-x-3">
-              <Button
-                variant="primary"
-                size="lg"
-                onPress={handleStartFocus}
-                leftIcon={<Icon name="focus" size="md" />}
-                className="flex-1"
-              >
-                Démarrer Focus
-              </Button>
-
-              <Button
-                variant="secondary"
-                size="lg"
-                onPress={() => navigation.navigate('Stats')}
-                leftIcon={<Icon name="stats" size="md" />}
-                className="flex-1"
-              >
-                Voir Stats
-              </Button>
-            </StyledView>
-          </StyledView>
-        )}
-
-        {/* Recent Sessions */}
-        <StyledView className="px-6 mb-6">
-          <StyledView className="flex-row items-center justify-between mb-4">
-            <Text variant="h4" weight="bold">
-              Sessions récentes
-            </Text>
-            <Button
-              variant="ghost"
-              size="sm"
-              onPress={() => navigation.navigate('Stats')}
-            >
-              <Text variant="caption" color="primary">
-                Voir tout
-              </Text>
-            </Button>
-          </StyledView>
-
-          {todaySessions.length > 0 ? (
-            <StyledView className="space-y-3">
-              {todaySessions.slice(0, 3).map((session, index) => (
-                <SessionCard
-                  key={`${session.id}-${index}`}
-                  title={session.type === 'focus' ? 'Session Focus' : 'Pause'}
-                  duration={Math.floor(session.duration / 60)}
-                  type={session.type}
-                  completed={session.completed}
-                />
-              ))}
-            </StyledView>
-          ) : (
-            <Card variant="outlined" className="p-6">
-              <StyledView className="center">
-                <Text variant="body" color="secondary" center>
-                  Aucune session aujourd'hui.{'\n'}
-                  Prêt à commencer ?
-                </Text>
-                <Button
-                  variant="primary"
-                  size="md"
-                  onPress={handleStartFocus}
-                  className="mt-4"
-                >
-                  Démarrer maintenant
-                </Button>
-              </StyledView>
-            </Card>
-          )}
-        </StyledView>
-      </StyledScrollView>
-
-      <StyledView className="safe-area-bottom" />
+      </LinearGradient>
     </StyledView>
   );
+
+  const TaskCard = ({
+    task
+  }: {
+    task: typeof todayTasks[0]
+  }) => (
+    <StyledPressable
+      onPress={() => navigation.navigate('SessionSetup', { type: 'focus' })}
+      style={{
+        backgroundColor: 'rgba(255, 255, 255, 0.05)',
+        borderRadius: 16,
+        padding: 16,
+        marginBottom: 12,
+        borderWidth: 1,
+        borderColor: 'rgba(255, 255, 255, 0.1)',
+      }}
+    >
+      <StyledView style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <StyledView style={{ flex: 1 }}>
+          <Text style={{
+            fontFamily: 'Inter-Medium',
+            fontSize: 12,
+            color: '#8b5cf6',
+            marginBottom: 4,
+          }}>
+            {task.time}
+          </Text>
+          <Text style={{
+            fontFamily: 'Inter-SemiBold',
+            fontSize: 16,
+            fontWeight: '600',
+            color: '#ffffff',
+            marginBottom: 4,
+          }}>
+            {task.title}
+          </Text>
+          <Text style={{
+            fontFamily: 'Inter-Regular',
+            fontSize: 14,
+            color: 'rgba(255, 255, 255, 0.7)',
+            marginBottom: 12,
+          }}>
+            {task.description}
+          </Text>
+
+          {/* Avatar */}
+          <StyledView style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <StyledView style={{
+              width: 24,
+              height: 24,
+              borderRadius: 12,
+              backgroundColor: 'rgba(139, 92, 246, 0.3)',
+              alignItems: 'center',
+              justifyContent: 'center',
+              marginRight: 8,
+            }}>
+              <Text style={{ fontSize: 12 }}>{task.avatar || '👤'}</Text>
+            </StyledView>
+            {task.avatars && task.avatars.length > 1 && (
+              <StyledView style={{
+                width: 24,
+                height: 24,
+                borderRadius: 12,
+                backgroundColor: 'rgba(139, 92, 246, 0.3)',
+                alignItems: 'center',
+                justifyContent: 'center',
+                marginLeft: -8,
+              }}>
+                <Text style={{ fontSize: 12 }}>👥</Text>
+              </StyledView>
+            )}
+          </StyledView>
+        </StyledView>
+
+        <StyledPressable style={{
+          width: 40,
+          height: 40,
+          borderRadius: 20,
+          backgroundColor: task.type === 'break' ? 'rgba(245, 158, 11, 0.2)' : '#8b5cf6',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}>
+          <Icon
+            name={task.type === 'break' ? 'coffee' : 'play'}
+            size="md"
+            color="#ffffff"
+          />
+        </StyledPressable>
+      </StyledView>
+    </StyledPressable>
+  );
+
+  return (
+    <StyledSafeAreaView style={{ flex: 1, backgroundColor: '#1e1b2e' }}>
+      <StyledScrollView
+        style={{ flex: 1 }}
+        showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+      >
+        {/* Header */}
+        <StyledView style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          paddingHorizontal: 24,
+          paddingTop: 20,
+          paddingBottom: 32,
+        }}>
+          <StyledView style={{ flexDirection: 'row', alignItems: 'center' }}>
+            {/* Avatar */}
+            <StyledView style={{
+              width: 48,
+              height: 48,
+              borderRadius: 24,
+              backgroundColor: 'rgba(139, 92, 246, 0.3)',
+              alignItems: 'center',
+              justifyContent: 'center',
+              marginRight: 12,
+            }}>
+              <Text style={{ fontSize: 20 }}>👤</Text>
+            </StyledView>
+
+            <StyledView>
+              <Text style={{
+                fontFamily: 'Inter-SemiBold',
+                fontSize: 18,
+                fontWeight: '600',
+                color: '#ffffff',
+              }}>
+                Hi, {displayName || 'Sarah'}
+              </Text>
+              <Text style={{
+                fontFamily: 'Inter-Regular',
+                fontSize: 14,
+                color: 'rgba(255, 255, 255, 0.7)',
+              }}>
+                Welcome back!
+              </Text>
+            </StyledView>
+          </StyledView>
+
+          <StyledView style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <StyledPressable style={{
+              width: 40,
+              height: 40,
+              borderRadius: 20,
+              backgroundColor: 'rgba(139, 92, 246, 0.2)',
+              alignItems: 'center',
+              justifyContent: 'center',
+              marginRight: 12,
+            }}>
+              <Icon name="bell" size="md" color="#8b5cf6" />
+            </StyledPressable>
+
+            <StyledPressable
+              onPress={() => navigation.navigate('Settings')}
+              style={{
+                width: 40,
+                height: 40,
+                borderRadius: 20,
+                backgroundColor: 'rgba(139, 92, 246, 0.2)',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Icon name="settings" size="md" color="#8b5cf6" />
+            </StyledPressable>
+          </StyledView>
+        </StyledView>
+
+        {/* Start Today's Tasks */}
+        <StyledView style={{ paddingHorizontal: 24, marginBottom: 32 }}>
+          <Text style={{
+            fontFamily: 'Inter-Bold',
+            fontSize: 28,
+            fontWeight: '700',
+            color: '#ffffff',
+            marginBottom: 24,
+          }}>
+            Start today's tasks
+          </Text>
+
+          {/* Stats Grid */}
+          <StyledView style={{ flexDirection: 'row', marginBottom: 16 }}>
+            <StatCard
+              title="Completed sessions"
+              value={completedToday}
+              colors={['rgba(255, 255, 255, 0.1)', 'rgba(255, 255, 255, 0.05)']}
+            />
+            <StatCard
+              title="Goals setup"
+              value={dailyGoal}
+              colors={['#8b5cf6', '#a855f7']}
+            />
+          </StyledView>
+
+          <StyledView style={{ flexDirection: 'row' }}>
+            <StatCard
+              title="On Hold tasks"
+              value={remainingSessions}
+              colors={['rgba(255, 255, 255, 0.1)', 'rgba(255, 255, 255, 0.05)']}
+            />
+            <StatCard
+              title="Past Due tasks"
+              value="0"
+              colors={['rgba(255, 255, 255, 0.1)', 'rgba(255, 255, 255, 0.05)']}
+            />
+          </StyledView>
+        </StyledView>
+
+        {/* Today's Tasks */}
+        <StyledView style={{ paddingHorizontal: 24 }}>
+          <Text style={{
+            fontFamily: 'Inter-Bold',
+            fontSize: 20,
+            fontWeight: '700',
+            color: '#ffffff',
+            marginBottom: 16,
+          }}>
+            Today's tasks
+          </Text>
+
+          {todayTasks.map((task) => (
+            <TaskCard key={task.id} task={task} />
+          ))}
+        </StyledView>
+
+        <StyledView style={{ height: 100 }} />
+      </StyledScrollView>
+    </StyledSafeAreaView>
+  );
 }
+
+export default HomeScreen;

@@ -1,5 +1,4 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { auth } from '../firebase';
 
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000/api/v1';
 
@@ -11,17 +10,10 @@ class ApiClient {
   }
 
   private async getAuthHeaders(): Promise<Record<string, string>> {
-    const user = auth.currentUser;
-    if (user) {
-      const token = await user.getIdToken();
-      return {
-        'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      };
-    }
-    return {
-      'Content-Type': 'application/json',
-    };
+    const token = await AsyncStorage.getItem('auth_token');
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+    return headers;
   }
 
   async get<T>(endpoint: string): Promise<T> {
@@ -84,3 +76,8 @@ class ApiClient {
 }
 
 export const apiClient = new ApiClient(API_BASE_URL);
+
+export async function setAuthToken(token: string | null) {
+  if (token) await AsyncStorage.setItem('auth_token', token);
+  else await AsyncStorage.removeItem('auth_token');
+}

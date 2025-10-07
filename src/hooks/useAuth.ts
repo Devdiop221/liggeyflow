@@ -33,8 +33,8 @@ export function useAuth() {
 
     // Computed
     displayName: user?.displayName || userProfile?.displayName || 'Utilisateur',
-    email: user?.email || '',
-    isNewUser: !userProfile?.isOnboardingComplete,
-    userId: user?.uid || '',
+    email: user?.email || userProfile?.email || '',
+    isNewUser: userProfile ? !('isOnboardingComplete' in userProfile ? (userProfile as any).isOnboardingComplete : false) : true,
+    userId: user?.id || userProfile?.id || '',
   };
 }

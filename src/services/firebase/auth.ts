@@ -6,14 +6,9 @@ import {
   updateProfile,
   User
 } from 'firebase/auth';
-import {
-  doc,
-  setDoc,
-  getDoc,
-  updateDoc,
-  serverTimestamp
-} from 'firebase/firestore';
-import { auth, db } from './config';
+import { auth } from './config';
+import { UsersApi } from '../api/users';
+import type { UserProfile } from '../api/types';
 
 export interface UserProfile {
   uid: string;
@@ -57,36 +52,8 @@ export class AuthService {
     // Update Firebase Auth profile
     await updateProfile(user, { displayName });
 
-    // Create user document in Firestore
-    const userProfile: UserProfile = {
-      uid: user.uid,
-      email: user.email!,
-      displayName,
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-      preferences: {
-        focusDuration: 25,
-        shortBreakDuration: 5,
-        longBreakDuration: 15,
-        dailyGoal: 4,
-        notifications: {
-          sessionReminders: true,
-          goalAchieved: true,
-          streakMaintenance: true,
-        },
-        theme: 'system',
-        language: 'fr',
-      },
-      stats: {
-        totalFocusTime: 0,
-        totalSessions: 0,
-        currentStreak: 0,
-        longestStreak: 0,
-      },
-      isOnboardingComplete: false
-    };
-
-    await setDoc(doc(db, 'users', user.uid), userProfile);
+    // Optionally create/sync profile in backend
+    try { await UsersApi.updateProfile({ displayName }); } catch {}
     return user;
   }
 
@@ -98,22 +65,11 @@ export class AuthService {
     await sendPasswordResetEmail(auth, email);
   }
 
-  static async getUserProfile(uid: string): Promise<UserProfile | null> {
-    const docSnap = await getDoc(doc(db, 'users', uid));
-    return docSnap.exists() ? docSnap.data() as UserProfile : null;
+  static async getUserProfile(): Promise<UserProfile | null> {
+    try { return await UsersApi.getProfile(); } catch { return null; }
   }
 
-  static async updateUserProfile(uid: string, data: Partial<UserProfile>): Promise<UserProfile> {
-    const userRef = doc(db, 'users', uid);
-    const updateData = {
-      ...data,
-      updatedAt: serverTimestamp()
-    };
-
-    await updateDoc(userRef, updateData);
-
-    // Return updated profile
-    const updatedProfile = await this.getUserProfile(uid);
-    return updatedProfile!;
+  static async updateUserProfile(_uid: string, data: Partial<UserProfile>): Promise<UserProfile> {
+    return UsersApi.updateProfile(data as any);
   }
 }

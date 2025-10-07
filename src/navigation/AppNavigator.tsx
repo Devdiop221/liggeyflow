@@ -9,7 +9,9 @@ import { TabNavigator } from './TabNavigator';
 
 // Stores
 import { useAuthStore } from '../stores/authStore';
-import { auth, AuthService } from '../services/firebase';
+import { AuthService } from '../services/firebase/auth';
+import { auth } from '../services/firebase';
+import { UsersApi } from '../services/api/users';
 
 // Components
 import { LoadingScreen } from '../screens/LoadingScreen';
@@ -24,33 +26,31 @@ import type { RootStackParamList } from './types';
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export function AppNavigator() {
-  const { user, setUser, setUserProfile, setLoading } = useAuthStore();
+  const { user, setUser, setUserProfile, isLoading } = useAuthStore();
   const [isInitializing, setIsInitializing] = useState(true);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
-      setLoading(true);
-      setUser(firebaseUser);
-
-      if (firebaseUser) {
-        try {
-          const profile = await AuthService.getUserProfile(firebaseUser.uid);
+      try {
+        setUser(firebaseUser);
+        if (firebaseUser) {
+          const profile = await UsersApi.getProfile();
           setUserProfile(profile);
-        } catch (error) {
-          console.error('Error loading user profile:', error);
+        } else {
+          setUserProfile(null);
         }
-      } else {
+      } catch (e) {
         setUserProfile(null);
+      } finally {
+        setIsInitializing(false);
       }
-
-      setLoading(false);
-      setIsInitializing(false);
     });
 
-    return unsubscribe;
-  }, []);
+    return () => unsubscribe();
+  }, [setUser, setUserProfile]);
 
-  if (isInitializing) {
+  // Show loading screen during initialization or when auth store is loading
+  if (isInitializing || isLoading) {
     return <LoadingScreen />;
   }
 

@@ -1,0 +1,7 @@
+LiggeyFlow's core design elements are structured to provide a modern, clean, and intuitive user experience:
+
+Cards: Feature rounded corners with a 20px radius, giving a soft and contemporary feel. Subtle shadows are applied to lift them from the background, enhancing depth and visual separation for content blocks.
+Buttons: Designed with a 16px radius for rounded corners, offering a friendly and approachable appearance. Primary action buttons utilize linear gradient backgrounds, adding visual interest and clearly distinguishing them as interactive elements.
+Icons: Maintain a consistent style across the application, ensuring visual harmony and immediate recognition. Appropriate sizes are used to guarantee tap-ability and clarity without overwhelming the layout.
+Gradients: Linear gradients are strategically employed to add visual interest and dynamic flair, particularly for primary actions and background elements, aligning with the app's modern aesthetic.
+Spacing: A consistent spacing system is implemented with 16px, 24px, and 32px increments for padding and margins. This ensures proper alignment, adequate white space, and a clean, organized layout across all screens.

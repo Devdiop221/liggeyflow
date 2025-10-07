@@ -1,0 +1,86 @@
+# Cursor Rules for LiggeyFlow (Expo React Native)
+
+project:
+  name: LiggeyFlow
+  type: react-native-expo
+  language: typescript
+
+conventions:
+  - Use TypeScript strict mode and React 19 JSX runtime
+  - Path alias: "~/*" maps to "src/*"
+  - Use Zustand for state management
+  - Tailwind via nativewind; keep class ordering by prettier-plugin-tailwindcss
+  - Lint with eslint-config-expo, format with Prettier
+  - Prefer functional components and hooks
+
+commands:
+  dev:
+    - name: Start dev client
+      run: yarn start
+    - name: Start web
+      run: yarn web
+    - name: iOS
+      run: yarn ios
+    - name: Android
+      run: yarn android
+  quality:
+    - name: Lint
+      run: yarn lint
+    - name: Format
+      run: yarn format
+  build:
+    - name: EAS build (development)
+      run: yarn build:dev
+    - name: EAS build (preview)
+      run: yarn build:preview
+    - name: EAS build (production)
+      run: yarn build:prod
+
+files:
+  tsconfig: tsconfig.json
+  eslint: eslint.config.js
+  prettier: prettier.config.js
+  expo: app.json
+  metro: metro.config.js
+  tailwind: tailwind.config.js
+
+framework:
+  routing: handled by custom navigators in src/navigation
+  assets: stored under src/assets
+  stores: src/stores
+  services: src/services
+
+editor:
+  prefer:
+    - Preserve existing indentation and formatting
+    - Avoid broad refactors unless requested
+    - Add imports explicitly; respect path aliases
+  snippets:
+    - name: React component
+      when: creating tsx in src/**
+      content: |
+        import React from 'react';
+        import { View } from 'react-native';
+
+        export default function ComponentName(): JSX.Element {
+          return <View />;
+        }
+
+ignore:
+  - android/build/**
+  - ios/Pods/**
+  - ios/build/**
+  - dist/**
+  - node_modules/**
+  - .expo/**
+  - .expo-shared/**
+  - .turbo/**
+  - .DS_Store
+  - yarn.lock
+  - **/*.generated.*
+  - **/*.snap
+
+notes:
+  - Firebase config files exist in ios/GoogleService-Info.plist and android/app/google-services.json; do not modify.
+  - Hermes is enabled by default in RN 0.79; avoid manual JSC toggles.
+

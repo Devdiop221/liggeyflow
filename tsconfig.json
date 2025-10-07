@@ -1,9 +1,11 @@
 {
-  "extends": "expo/tsconfig.base",
+  "extends": "@expo/tsconfig/tsconfig.json",
   "compilerOptions": {
     "strict": true,
     "jsx": "react-jsx",
     "baseUrl": ".",
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
     "paths": {
       "~/*": [
         "src/*"

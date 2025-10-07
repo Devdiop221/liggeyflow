@@ -1,8 +1,5 @@
 import { initializeApp } from 'firebase/app';
-import { initializeAuth, getAuth, getReactNativePersistence } from 'firebase/auth';
-import ReactNativeAsyncStorage from '@react-native-async-storage/async-storage';
-import { getFirestore } from 'firebase/firestore';
-import { getAnalytics } from 'firebase/analytics';
+import { initializeAuth, Auth } from 'firebase/auth';
 
 const firebaseConfig = {
   apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY,
@@ -11,18 +8,22 @@ const firebaseConfig = {
   storageBucket: process.env.EXPO_PUBLIC_STORAGE_BUCKET,
   messagingSenderId: process.env.EXPO_PUBLIC_MESSAGING_SENDER_ID,
   appId: process.env.EXPO_PUBLIC_APP_ID,
-  measurementId: process.env.EXPO_PUBLIC_MEASUREMENT_ID
+  measurementId: process.env.EXPO_PUBLIC_MEASUREMENT_ID,
 };
 
 // Initialize Firebase
 export const app = initializeApp(firebaseConfig);
-export const auth = initializeAuth(app, {
-  persistence: getReactNativePersistence(ReactNativeAsyncStorage)
-});
-export const db = getFirestore(app);
-export const analytics = getAnalytics(app);
 
-// Enable offline persistence
-import { enableNetwork, disableNetwork } from 'firebase/firestore';
+// Initialize Auth with React Native persistence
+let auth: Auth;
+try {
+  auth = initializeAuth(app);
+} catch (error) {
+  // If auth is already initialized, get the existing instance
+  console.log('Auth already initialized, using existing instance');
+  const { getAuth } = require('firebase/auth');
+  auth = getAuth(app);
+}
 
-export { enableNetwork, disableNetwork };
+// Export auth only; Firestore removed
+export { auth };

@@ -1,10 +1,11 @@
 import { create } from 'zustand';
 import { subscribeWithSelector } from 'zustand/middleware';
-import { User } from 'firebase/auth';
-import { AuthService, UserProfile } from '../services/firebase/auth';
+import { UsersApi } from '../services/api/users';
+import { AuthApi } from '../services/api/auth';
+import type { UserProfile } from '../services/api/types';
 
 interface AuthState {
-  user: User | null;
+  user: { id: string; email: string; displayName: string } | null;
   userProfile: UserProfile | null;
   isLoading: boolean;
   isAuthenticated: boolean;
@@ -17,7 +18,7 @@ interface AuthActions {
   signOut: () => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
   updateProfile: (data: Partial<UserProfile>) => Promise<void>;
-  setUser: (user: User | null) => void;
+  setUser: (user: { id: string; email: string; displayName: string } | null) => void;
   setUserProfile: (profile: UserProfile | null) => void;
   setLoading: (loading: boolean) => void;
   setError: (error: string | null) => void;
@@ -36,19 +37,27 @@ export const useAuthStore = create<AuthState & AuthActions>()(
     // Actions
     signIn: async (email: string, password: string) => {
       try {
+        console.log('🔐 AuthStore: Starting sign in process...');
         set({ isLoading: true, error: null });
-        const user = await AuthService.signIn(email, password);
-        const profile = await AuthService.getUserProfile(user.uid);
+
+        await AuthApi.login({ email, password });
+        console.log('✅ AuthStore: User signed in successfully');
+
+        const profile = await UsersApi.getProfile();
+        console.log('✅ AuthStore: User profile loaded');
 
         set({
-          user,
+          user: { id: profile.id, email: profile.email, displayName: profile.displayName },
           userProfile: profile,
           isAuthenticated: true,
           isLoading: false
         });
+
+        console.log('✅ AuthStore: Sign in process completed');
       } catch (error: any) {
+        console.error('❌ AuthStore: Sign in failed:', error);
         set({
-          error: error.message,
+          error: error.message || 'Authentication failed',
           isLoading: false
         });
         throw error;
@@ -58,11 +67,11 @@ export const useAuthStore = create<AuthState & AuthActions>()(
     signUp: async (email: string, password: string, displayName: string) => {
       try {
         set({ isLoading: true, error: null });
-        const user = await AuthService.signUp(email, password, displayName);
-        const profile = await AuthService.getUserProfile(user.uid);
+        await AuthApi.register({ email, password, displayName });
+        const profile = await UsersApi.getProfile();
 
         set({
-          user,
+          user: { id: profile.id, email: profile.email, displayName: profile.displayName },
           userProfile: profile,
           isAuthenticated: true,
           isLoading: false
@@ -79,7 +88,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
     signOut: async () => {
       try {
         set({ isLoading: true });
-        await AuthService.signOut();
+        await AuthApi.logout();
         set({
           user: null,
           userProfile: null,
@@ -94,10 +103,10 @@ export const useAuthStore = create<AuthState & AuthActions>()(
       }
     },
 
-    resetPassword: async (email: string) => {
+    resetPassword: async (_email: string) => {
       try {
         set({ isLoading: true, error: null });
-        await AuthService.resetPassword(email);
+        // TODO: implement backend password reset endpoint
         set({ isLoading: false });
       } catch (error: any) {
         set({
@@ -114,7 +123,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
         if (!user || !userProfile) return;
 
         set({ isLoading: true, error: null });
-        const updatedProfile = await AuthService.updateUserProfile(user.uid, data);
+        const updatedProfile = await UsersApi.updateProfile(data);
         set({
           userProfile: updatedProfile,
           isLoading: false
@@ -128,10 +137,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
       }
     },
 
-    setUser: (user) => set({
-      user,
-      isAuthenticated: !!user
-    }),
+    setUser: (user) => set({ user, isAuthenticated: !!user }),
 
     setUserProfile: (userProfile) => set({ userProfile }),
     setLoading: (isLoading) => set({ isLoading }),

@@ -1,15 +1,21 @@
-import { apiClient } from './client';
-import type { AuthUser } from './types';
+import { apiClient, setAuthToken } from './client';
+import type { UserProfile } from './types';
 
 export class AuthApi {
-  // GET /api/v1/auth/me
-  static async getCurrentUser(): Promise<AuthUser> {
-    return apiClient.get<AuthUser>('/auth/me');
+  static async register(data: { email: string; password: string; displayName: string }): Promise<UserProfile> {
+    const res = await apiClient.post<{ user: UserProfile; accessToken: string }>('/auth/register', data);
+    await setAuthToken(res.accessToken);
+    return res.user;
   }
 
-  // GET /api/v1/auth/verify
-  static async verifyToken(): Promise<{ message: string; timestamp: string }> {
-    return apiClient.get('/auth/verify');
+  static async login(data: { email: string; password: string }): Promise<UserProfile> {
+    const res = await apiClient.post<{ user: UserProfile; accessToken: string }>('/auth/login', data);
+    await setAuthToken(res.accessToken);
+    return res.user;
+  }
+
+  static async logout(): Promise<void> {
+    await setAuthToken(null);
   }
 }
 
