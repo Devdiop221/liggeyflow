@@ -27,3 +27,15 @@ android
 
 expo-env.d.ts
 # @end expo-cli
+
+# Cursor Rules
+.cursorrules
+.cursorrules.md
+.cursorrules.txt
+.cursorrules.yml
+.cursorrules.yaml
+.cursorrules.json
+.cursorrules.jsonc
+.cursorrules.json5
+.cursorrules.jsonld
+.cursorrules.jsonld
